@@ -70,7 +70,7 @@ Download model parameters: [Google Drive](https://drive.google.com/file/d/1cYjp4
 	```bash
 	python MAPLE_inference.py \
 	  --input_path ./examples/input_data/Beta_values.csv \
-	  --sample_info ./examples/input_data/test_meta.csv \
+	  --sample_info ./examples/test_meta.csv \
 	  --output_path ./examples/MAPLE_output.csv
 	```
 

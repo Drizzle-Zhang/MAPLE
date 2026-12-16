@@ -1,0 +1,44 @@
+{
+  "CVD_CSL": {
+    "repository": "https://github.com/kwesterman/meth_cvd",
+    "commit": "8d97f779ba278dee49bc5b076fe4d701eac9e493",
+    "originals": {
+      "mrs_calculation_script.R": {
+        "path": "output/mrs_calculation/mrs_calculation_script.R",
+        "git_blob": "c37b242b4b2224e4f4958fbccd631c1d35e0063b",
+        "sha256": "c8e37fa06cc52bac467f369d0d3c236889fe66b87e272b093b350c2219958ec9"
+      },
+      "ssl_mrs_coefs.rds": {
+        "path": "output/mrs_calculation/ssl_mrs_coefs.rds",
+        "git_blob": "fb228217a97ed3dd1bac74189c034b4b7add4b08",
+        "sha256": "a7be7a74cceaf96d14f228e3983738f1fe3f72d85cf2d425013f88e76abb4fdb"
+      },
+      "csl_weights.rds": {
+        "path": "output/mrs_calculation/csl_weights.rds",
+        "git_blob": "e4b68432e322d95d7b941bb62b717084eddaeff7",
+        "sha256": "843f25f7cadd74d4e71a40f519f947496fa4cc93772eb6fe8bb0947e70b7bb1d"
+      }
+    }
+  },
+  "T2D_DirectEpiScore": {
+    "repository": "https://github.com/marioni-group/episcores-diabetes-prediction",
+    "commit": "22eebea219b23cc0d80a1333326b11b08fdbe91c",
+    "originals": {
+      "episcore_validation.R": {
+        "path": "kora_validation/episcore_validation.R",
+        "git_blob": "ebde27e34dc2106455ec22e6e6cd18af6a489896",
+        "sha256": "08879b50e230cf41250fc93e02af7d3a899ae28ed4f17d063c5759d7cd8279b2"
+      },
+      "directEpiScoreCoefficients.rds": {
+        "path": "kora_validation/directEpiScoreCoefficients.rds",
+        "git_blob": "5fd09277bf8701801784e4cce83967f34a11aefa",
+        "sha256": "c8de0320e724668a45b2e6da0bdba1132e19462ed8edef9321769584f6d146f0"
+      },
+      "LICENSE.md": {
+        "path": "LICENSE.md",
+        "git_blob": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+        "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+      }
+    }
+  }
+}
