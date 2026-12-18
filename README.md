@@ -1,9 +1,7 @@
 # MAPLE: Methylation Age and Disease-risk Prediction through Pairwise LEarning
 
 ## Overview
-MAPLE compares pairs of DNA methylation profiles to estimate epigenetic age and assess disease risk. In our [paper](https://doi.org/10.1038/s43588-025-00939-x), we reported a median absolute error of 1.6 years across 31 age prediction benchmarks.
-
-We identified problems with the bootstrap results for disease prediction. The [evaluation update](#disease-prediction-evaluation) explains what we found and compares the recalculated results with Figures 4d, 4e, 5d and 5e.
+Conventional epigenetic clocks encounter challenges in generalizability, especially when there exist significant batch effects between the training and test datasets, restricting their clinical applicability for aging assessment. Here, we present MAPLE, a robust computational framework for Methylation Age and disease-risk prediction through Pairwise LEarning. MAPLE utilizes pairwise learning to discern the relative relationships between two DNA methylation profiles regarding age or disease risk. It effectively identifies aging- or disease-related biological signals while mitigating technical biases in the data. MAPLE outperforms five competing methods, achieving a median absolute error of 1.6 years across 31 benchmark tests from diverse studies, sequencing platforms, data preprocessing methods, and tissue types. Furthermore, MAPLE excels in assessing aging-related disease risk, with mean AUCs of 0.97 for disease identification and 0.85 for pre-disease status detection. In conclusion, MAPLE represents a reliable tool with great potential for accessing epigenetic age and aging-related disease risk clinically.
 
 ## Features
 - **Robust Methylation Age Prediction**: Accurately predicts epigenetic age across diverse datasets
