@@ -203,30 +203,24 @@ def risk_score(path_tmp, encoder, predictor_model, adata_in, df_meta_in, disease
     # Combine with background data and scale
     adata_out = ad.concat([adata_in, adata_pred], join='outer')
 
+    # Compute distances to both groups and calibrate on reference rows only.
+    left = adata_in.obs["left_group"].to_numpy()
+    right = adata_in.obs["right_group"].to_numpy()
+    distance_matrix = cdist(adata_out.X, adata_in.X, metric="euclidean")
+    adata_out.obs["euc_dist_health"] = distance_matrix[:, left].mean(axis=1)
+    adata_out.obs["euc_dist_disease"] = distance_matrix[:, right].mean(axis=1)
+    ref_obs = adata_out.obs.iloc[:adata_in.n_obs]
+
     # health distance
-    health_ids = adata_in.obs.loc[adata_in.obs['health_label'], :].index
-    adata_health = adata_in[health_ids, :]
-    distance_matrix = cdist(adata_out.X, adata_health.X, metric="euclidean")
-    adata_out.obs["euc_dist_health"] = distance_matrix.mean(axis=1)
-    min_health = np.nanquantile(adata_out.obs.loc[adata_out.obs["age"] < 20, "euc_dist_health"], 0.25)
-    if disease == 'CVD':
-        max_health = np.nanquantile(adata_out.obs.loc[adata_out.obs["disease"] == "stroke", "euc_dist_health"], 0.75)
-    elif disease == 'T2D':
-        max_health = np.nanquantile(adata_out.obs.loc[adata_out.obs["disease"] == "type 2 diabetes", "euc_dist_health"], 0.75)
+    min_health = np.nanquantile(ref_obs.loc[left, "euc_dist_health"], 0.25)
+    max_health = np.nanquantile(ref_obs.loc[right, "euc_dist_health"], 0.75)
     euc_norm = (adata_out.obs["euc_dist_health"] - min_health) / (max_health - min_health)
     euc_norm = np.clip(euc_norm, 0, 1)
     adata_out.obs["euc_dist_health_norm"] = euc_norm
 
     # disease distance
-    disease_ids = adata_in.obs.loc[adata_in.obs['disease_label'], :].index
-    adata_disease = adata_in[disease_ids]
-    distance_matrix = cdist(adata_out.X, adata_disease.X, metric="euclidean")
-    adata_out.obs["euc_dist_disease"] = distance_matrix.mean(axis=1)
-    max_disease = np.nanquantile(adata_out.obs.loc[adata_out.obs["age"] < 20, "euc_dist_disease"], 0.75)
-    if disease == 'CVD':
-        min_disease = np.nanquantile(adata_out.obs.loc[adata_out.obs["disease"] == "stroke", "euc_dist_disease"], 0.25)
-    elif disease == 'T2D':
-        min_disease = np.nanquantile(adata_out.obs.loc[adata_out.obs["disease"] == "type 2 diabetes", "euc_dist_disease"], 0.25)
+    max_disease = np.nanquantile(ref_obs.loc[left, "euc_dist_disease"], 0.75)
+    min_disease = np.nanquantile(ref_obs.loc[right, "euc_dist_disease"], 0.25)
     euc_disease_norm = (adata_out.obs["euc_dist_disease"] - min_disease) / (max_disease - min_disease)
     euc_disease_norm = 1 - np.clip(euc_disease_norm, 0, 1)
     adata_out.obs["euc_dist_disease_norm"] = euc_disease_norm
@@ -237,7 +231,7 @@ def risk_score(path_tmp, encoder, predictor_model, adata_in, df_meta_in, disease
 
     # Add risk scores to output metadata
     df_meta_out = df_meta_in.copy()
-    df_meta_out['Risk_score_norm'] = adata_out.obs.loc[df_meta_in.index, 'Risk_score_norm']
+    df_meta_out['Risk_score_norm'] = adata_out.obs['Risk_score_norm'].iloc[adata_in.n_obs:].to_numpy()
 
     return df_meta_out
 

@@ -1,7 +1,9 @@
 # MAPLE: Methylation Age and Disease-risk Prediction through Pairwise LEarning
 
 ## Overview
-Conventional epigenetic clocks encounter challenges in generalizability, especially when there exist significant batch effects between the training and test datasets, restricting their clinical applicability for aging assessment. Here, we present MAPLE, a robust computational framework for Methylation Age and disease-risk prediction through Pairwise LEarning. MAPLE utilizes pairwise learning to discern the relative relationships between two DNA methylation profiles regarding age or disease risk. It effectively identifies aging- or disease-related biological signals while mitigating technical biases in the data. MAPLE outperforms five competing methods, achieving a median absolute error of 1.6 years across 31 benchmark tests from diverse studies, sequencing platforms, data preprocessing methods, and tissue types. Furthermore, MAPLE excels in assessing aging-related disease risk, with mean AUCs of 0.97 for disease identification and 0.85 for pre-disease status detection. In conclusion, MAPLE represents a reliable tool with great potential for accessing epigenetic age and aging-related disease risk clinically.
+MAPLE compares pairs of DNA methylation profiles to estimate epigenetic age and assess disease risk. In our [paper](https://doi.org/10.1038/s43588-025-00939-x), we reported a median absolute error of 1.6 years across 31 age prediction benchmarks.
+
+We identified problems with the bootstrap results for disease prediction. The [evaluation update](#disease-prediction-evaluation) explains what we found and compares the recalculated results with Figures 4d, 4e, 5d and 5e.
 
 ## Features
 - **Robust Methylation Age Prediction**: Accurately predicts epigenetic age across diverse datasets
@@ -81,20 +83,28 @@ MAPLE generates a CSV file containing:
 - CVD risk score
 - T2D risk score
 
-## Training
+## Disease prediction evaluation
 
-1. Training Data Preparation
+### 1. What we confirmed after Blacklight's feedback
 
-​	Users can download preprocessed training data from [Google Drive](https://drive.google.com/file/d/1krIh0JC8ejN8gnQpJIHrkqnmINdc9Iyg/view?usp=drive_link) to perform model training locally.
+After receiving feedback from [Blacklight](https://blacklight.science/posts/papers-report-rng-data/), we reexamined the source data for [Fig. 4d,e](https://www.nature.com/articles/s43588-025-00939-x/figures/4) and [Fig. 5d,e](https://www.nature.com/articles/s43588-025-00939-x/figures/5) and confirmed the anomalies identified in the review report.
 
-2. Execute MAPLE Training
+We lost the original evaluation script during repeated migrations of project files between computing clusters and rounds of disk deduplication. We suspect that our prompt to the large language model did not clearly specify what to resample. As a result, the generated evaluation code may have simulated variation directly in the AUROC and AUPRC values and then drawn samples from those simulated values for the calculations. We take responsibility for failing to detect this issue when reviewing the code and checking the results. Without the original script, we cannot confirm this explanation.
 
-​	Run the following command to train the MAPLE model:
+### 2. Reanalysis of Figures 4d, 4e, 5d and 5e
 
-```
-python MAPLE_train.py \
-  --problem_type EpigeneticAge \  # Task type for training 
-  --data_source ./train_dataset/epiAge_traindata.npz \  # Path to the training data  
-  --path_save ./MAPLE_train_out  # Output directory for logs and trained models  
-```
+We reassembled the test data and used the `ordinary` control scheme to construct an evaluation set with ten control observations per case for each endpoint. We drew 1,000 bootstrap samples with replacement from each set. In each replicate, we used the same observations for MAPLE and the corresponding [Cox regression model](baselines/README.md) to compute the area under the ROC curve (AUROC, Figs. 4d and 5d) and the area under the precision–recall curve (AUPRC, Figs. 4e and 5e). We report the mean across replicates and the 2.5th and 97.5th percentiles. These 95% intervals reflect resampling variability conditional on the initial evaluation set.
 
+All recalculated values fell between 0 and 1. When we paired MAPLE's stroke and type 2 diabetes AUROCs by replicate number, the correlation was 0.001189 in the reanalysis, compared with 0.999961 in the original source tables.
+
+**The relative ranking of MAPLE and Cox matched the original figures in all 12 comparisons across six endpoints and two metrics.** MAPLE had higher mean AUROC and AUPRC for five endpoints. For atherosclerosis, Cox had the higher mean AUROC, and the two mean AUPRCs were nearly equal.
+
+![AUROC for MAPLE, the Cox comparator and Random across six endpoints, with published results above and reproduced results below.](results/auroc-comparison.png)
+
+**AUROC comparison between the published and reproduced results.** *Panels A and B (top row) correspond to Figs. 4d and 5d of the paper, respectively. Panels C and D (bottom row) show the corresponding reproduced results. The left column shows stroke, coronary artery ectasia (CAE) and atherosclerosis (AS). The right column shows type 2 diabetes (T2D), prediabetes (PreD) and systemic insulin resistance (SIR). All four panels use the same y-axis range. Bars show the mean AUROC across 1,000 bootstrap resamples, and error bars span the 2.5th to 97.5th percentiles, as reported in the paper (A and B) or recalculated in the reproduction (C and D). Gray dots in C and D show the AUROC for each resample. In the reproduction, the Cox comparator uses the CSL ensemble for cardiovascular disease (CVD) endpoints and directEpiScore for T2D-related endpoints. In each replicate, Random assigns an independent random score to each distinct sample.*
+
+![AUPRC for MAPLE, the Cox comparator and Random across six endpoints, with published results above and reproduced results below.](results/auprc-comparison.png)
+
+**AUPRC comparison between the published and reproduced results.** *Panels A and B (top row) correspond to Figs. 4e and 5e of the paper, respectively. Panels C and D (bottom row) show the corresponding reproduced results. The left column shows stroke, coronary artery ectasia (CAE) and atherosclerosis (AS). The right column shows type 2 diabetes (T2D), prediabetes (PreD) and systemic insulin resistance (SIR). All four panels use ordinary controls and the same y-axis range. Orange, purple and blue denote MAPLE, the comparator and the random scoring baseline (Random), respectively. In the top row, bars and error bars show the mean AUPRC and 95% intervals reported in the paper. In the bottom row, bars show the mean AUPRC across 1,000 bootstrap resamples, error bars span the 2.5th to 97.5th percentiles, and gray dots show the AUPRC for each resample. In the reproduction, the Cox comparator uses the CSL ensemble for cardiovascular disease (CVD) endpoints and directEpiScore for T2D-related endpoints. In each replicate, Random assigns an independent random score to each distinct sample.*
+
+[Evaluation procedure](evaluation/README.md) · [Individual bootstrap results](results/evaluation/bootstrap.csv) · [Means and intervals](results/evaluation/summary.csv)

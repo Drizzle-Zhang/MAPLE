@@ -23,15 +23,11 @@ def distances(x, ref, health, disease):
 def reference(group):
     with h5py.File(MODEL / "data" / f"{group.lower()}_risk_scores.h5ad") as f:
         ref, obs = f["X"][:], f["obs"]
-        health, disease = obs["health_label"][:], obs["disease_label"][:]
-        young = obs["age"][:] < 20
-        target = "stroke" if group == "CVD" else "type 2 diabetes"
-        categories = obs["disease/categories"].asstr()[:]
-        primary = np.isin(obs["disease/codes"][:], np.flatnonzero(categories == target))
+        health, disease = obs["left_group"][:], obs["right_group"][:]
 
     h, d = distances(ref, ref, health, disease)
-    h_lo, h_hi = np.quantile(h[young], 0.25), np.quantile(h[primary], 0.75)
-    d_lo, d_hi = np.quantile(d[primary], 0.25), np.quantile(d[young], 0.75)
+    h_lo, h_hi = np.quantile(h[health], 0.25), np.quantile(h[disease], 0.75)
+    d_lo, d_hi = np.quantile(d[disease], 0.25), np.quantile(d[health], 0.75)
     return ref, health, disease, h_lo, h_hi, d_lo, d_hi
 
 
